@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr" translate="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="google" content="notranslate">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Course de voiture</title>
+  <link rel="icon" href="icone.ico">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="jeu"></canvas>
+
+  <!-- Informations pendant la course -->
+  <div id="hud" hidden>
+    <canvas id="h-progres" width="640" height="36"></canvas>
+    <div class="bloc haut-gauche">
+      <div class="position"><span id="h-place">8</span><small id="h-total">/8</small></div>
+      <div>Tour <b id="h-tour">1/3</b></div>
+    </div>
+    <div class="bloc haut-droite">
+      <div class="temps" id="h-temps">0:00.00</div>
+      <div>Record <b id="h-record">-</b></div>
+    </div>
+    <div class="bloc bas-droite">
+      <div class="vitesse"><span id="h-vitesse">0</span> <small>km/h</small></div>
+      <div class="jauge"><i id="h-nitro"></i></div>
+      <small>Nitro</small>
+      <div class="jauge"><i id="h-etat"></i></div>
+      <small>État de la voiture</small>
+    </div>
+  </div>
+
+  <div id="miroir" hidden></div>
+  <div id="h-police" hidden><b id="h-police-texte"></b><div class="jauge"><i id="h-prise"></i></div></div>
+  <div id="annonce" aria-live="polite"></div>
+
+  <!-- Boutons tactiles -->
+  <div id="tactile" hidden>
+    <div>
+      <button data-touche="gauche" aria-label="Gauche">◀</button>
+      <button data-touche="droite" aria-label="Droite">▶</button>
+    </div>
+    <div>
+      <button data-touche="frein">Frein</button>
+      <button data-touche="nitro">Nitro</button>
+    </div>
+  </div>
+  <button id="b-pause" hidden aria-label="Pause">II</button>
+
+  <!-- Accueil -->
+  <section class="ecran" id="e-menu">
+    <h1>Course de voiture</h1>
+    <p>3 tours, 7 adversaires. Tu pars dernier.</p>
+    <div class="accueil">
+      <div class="garage" role="group" aria-label="Choix de la voiture">
+        <div class="vitrine">
+          <button id="g-avant" aria-label="Voiture précédente">◀</button>
+          <canvas id="g-apercu" width="640" height="400"></canvas>
+          <button id="g-apres" aria-label="Voiture suivante">▶</button>
+        </div>
+        <div aria-live="polite">
+          <h2 id="g-nom"></h2>
+          <p id="g-texte"></p>
+        </div>
+        <div class="couleurs" id="g-couleurs"></div>
+      </div>
+      <div class="reglages">
+        <div class="notes">
+          <span>Vitesse</span><div class="note" role="img"><i id="g-vitesse"></i></div>
+          <span>Accélération</span><div class="note" role="img"><i id="g-accel"></i></div>
+          <span>Tenue de route</span><div class="note" role="img"><i id="g-tenue"></i></div>
+        </div>
+        <div class="circuits" id="c-circuits" role="group" aria-label="Circuit"></div>
+        <div class="ligne" role="group" aria-label="Difficulté"><span>Niveau</span>
+          <button data-niveau="facile">Facile</button><button data-niveau="normal">Normal</button><button data-niveau="difficile">Difficile</button>
+        </div>
+        <div class="ligne" role="group" aria-label="Météo"><span>Météo</span>
+          <button data-meteo="soleil">Soleil</button><button data-meteo="pluie">Pluie</button><button data-meteo="orage">Orage</button>
+        </div>
+        <div class="ligne" role="group" aria-label="Police"><span>Police</span>
+          <button data-police="1">Avec</button><button data-police="0">Sans</button>
+        </div>
+        <div class="ligne" role="group" aria-label="Graphismes"><span>Image</span>
+          <button data-qualite="0">Rapide</button><button data-qualite="1">Élevée</button><button data-qualite="2">Ultra</button>
+        </div>
+        <div id="m-record"></div>
+        <button class="principal" id="b-jouer">Démarrer</button>
+      </div>
+    </div>
+    <p class="aide"><b>Flèches</b> ou <b>ZQSD</b> : conduire &nbsp; <b>Espace</b> : nitro &nbsp; <b>P</b> : pause &nbsp; <b>F</b> : plein écran &nbsp; <b>M</b> : son</p>
+  </section>
+
+  <section class="ecran" id="e-erreur" hidden>
+    <h1>La 3D n'a pas pu démarrer</h1>
+    <p>Ta carte graphique ou ton navigateur ne la prend pas en charge.</p>
+    <p><a href="version-2d/index.html">Jouer à la version 2D</a></p>
+  </section>
+
+  <section class="ecran" id="e-pause" hidden>
+    <h1>Pause</h1>
+    <button class="principal" id="b-reprendre">Reprendre</button>
+    <button id="b-quitter">Quitter la course</button>
+  </section>
+
+  <section class="ecran" id="e-fin" hidden>
+    <h1 id="f-titre"></h1>
+    <p id="f-texte"></p>
+    <table><tbody id="f-table"></tbody></table>
+    <button class="principal" id="b-rejouer">Rejouer</button>
+    <button id="b-menu">Retour au menu</button>
+  </section>
+
+  <script src="three.min.js"></script>
+  <script src="rendu3d.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
