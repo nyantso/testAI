@@ -1,0 +1,213 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #16263a;
+  color: #fff;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#jeu { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* --- Informations de course --- */
+#hud { position: fixed; inset: 0; pointer-events: none; font-variant-numeric: tabular-nums; }
+.bloc {
+  position: absolute;
+  padding: 10px 16px;
+  background: rgba(16, 28, 44, .72);
+  border-radius: 8px;
+}
+.haut-gauche { top: 16px; left: 16px; }
+.haut-droite { top: 16px; right: 16px; text-align: right; }
+.bas-droite { bottom: 16px; right: 16px; text-align: right; min-width: 170px; }
+.position { font-size: 44px; font-weight: 800; line-height: 1; }
+.position small { font-size: 20px; opacity: .75; }
+.temps { font-size: 26px; font-weight: 700; }
+.vitesse { font-size: 40px; font-weight: 800; line-height: 1.1; }
+.vitesse small { font-size: 15px; font-weight: 500; }
+.jauge { height: 10px; margin: 6px 0 4px; background: rgba(255, 255, 255, .2); border-radius: 5px; overflow: hidden; }
+.jauge i { display: block; height: 100%; width: 100%; background: #ffc233; transform-origin: left; }
+
+#annonce {
+  position: fixed;
+  top: 24%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: clamp(40px, 11vw, 110px);
+  font-weight: 900;
+  text-shadow: 0 4px 0 rgba(16, 28, 44, .8);
+  pointer-events: none;
+}
+
+/* --- Écrans --- */
+.ecran {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 14px;
+  text-align: center;
+  background: rgba(16, 28, 44, .78);
+}
+h1 { margin: 0; font-size: clamp(34px, 7vw, 68px); font-weight: 900; line-height: 1.05; }
+p { margin: 0; font-size: 18px; }
+
+button {
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(255, 255, 255, .14);
+  border: 2px solid transparent;
+  border-radius: 8px;
+  padding: 11px 20px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:hover { background: rgba(255, 255, 255, .24); }
+button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.principal { background: #e0342b; font-size: 20px; padding: 14px 36px; }
+.principal:hover { background: #c4271f; }
+.ligne { display: flex; align-items: center; gap: 6px; width: 100%; }
+.ligne span { width: 62px; text-align: left; font-size: 15px; }
+.ligne button { flex: 1; padding: 6px 4px; font-size: 15px; }
+.ligne [aria-pressed="true"] { border-color: #ffc233; color: #ffc233; }
+
+.aide { font-size: 15px; opacity: .9; }
+
+#h-progres {
+  position: absolute; top: 74px; left: 50%; transform: translateX(-50%);
+  width: min(38vw, 460px); padding: 4px 0; background: rgba(16, 28, 44, .72); border-radius: 20px;
+}
+a { color: #ffc233; }
+
+/* --- Rétroviseur et police --- */
+#miroir { position: fixed; border: 3px solid #10151d; border-radius: 8px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .25); pointer-events: none; }
+#h-police {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); min-width: 250px; padding: 10px 18px;
+  text-align: center; border-radius: 8px; background: #1746b8; pointer-events: none; animation: gyrophare .5s steps(2, jump-none) infinite;
+}
+#h-prise { background: #fff; transform: scaleX(0); }
+@keyframes gyrophare { from { background: #1746b8; } to { background: #b3171d; } }
+@media (prefers-reduced-motion: reduce) { #h-police { animation: none; } }
+.mode-tactile #h-police { bottom: 106px; }
+@media (max-height: 480px) { .mode-tactile #h-police { bottom: 6px; padding: 4px 14px; min-width: 200px; font-size: 14px; } }
+
+/* --- Garage --- */
+#e-menu { background: rgba(12, 18, 28, .8); }
+.accueil { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px 40px; }
+.garage, .reglages { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 330px; max-width: 100%; }
+.vitrine { display: flex; align-items: center; gap: 8px; }
+.vitrine canvas { width: 216px; height: 135px; }
+.vitrine button { width: 48px; height: 48px; padding: 0; }
+h2 { margin: 0; font-size: 28px; line-height: 1.2; }
+#g-texte { font-size: 15px; min-height: 2.7em; }
+.couleurs { display: flex; gap: 8px; }
+.couleurs button { width: 40px; height: 40px; padding: 0; border: 3px solid rgba(16, 28, 44, .9); }
+.couleurs [aria-pressed="true"] { outline: 3px solid #ffc233; }
+.couleurs button:focus-visible { outline: 3px solid #fff; }
+.notes { display: grid; grid-template-columns: auto 1fr; gap: 10px 14px; align-items: center; width: 100%; text-align: left; }
+.note { height: 10px; background: rgba(255, 255, 255, .2); border-radius: 5px; overflow: hidden; }
+.note i { display: block; height: 100%; background: #ffc233; transition: width .2s; }
+.circuits { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.circuits button { display: flex; align-items: center; gap: 9px; padding: 7px 9px; font-size: 15px; white-space: nowrap; }
+.circuits i { flex: none; width: 34px; height: 26px; border-radius: 4px; }
+.circuits [aria-pressed="true"] { border-color: #ffc233; color: #ffc233; }
+@media (max-height: 480px) {
+  .notes { gap: 2px 14px; font-size: 14px; }
+  .circuits button { padding: 2px 8px; }
+  .ligne button { padding: 2px 4px; }
+  #b-jouer { padding: 8px 32px; }
+  #e-menu { padding: 10px; gap: 6px; }
+  #e-menu h1 { font-size: 28px; }
+  #e-menu > p { display: none; }
+  .garage, .reglages { gap: 8px; }
+  .vitrine canvas { width: 176px; height: 110px; }
+  #g-texte { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .note i { transition: none; } }
+
+table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+td { padding: 5px 14px; text-align: left; }
+td:last-child { text-align: right; }
+tr.moi { background: #ffc233; color: #16263a; font-weight: 800; }
+
+/* --- Tactile --- */
+#b-pause { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: rgba(16, 28, 44, .72); }
+#tactile {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 20px;
+  padding: 0 16px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+#tactile > div { display: flex; gap: 10px; }
+#tactile button {
+  pointer-events: auto;
+  touch-action: none;
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  background: rgba(16, 28, 44, .72);
+}
+#tactile button.actif { background: #e0342b; }
+.mode-tactile .bas-droite { top: 116px; bottom: auto; min-width: 130px; }
+.mode-tactile .aide { display: none; }
+
+@media (max-width: 600px) {
+  .bloc { padding: 8px 12px; }
+  .position { font-size: 32px; }
+  .temps { font-size: 20px; }
+  .vitesse { font-size: 28px; }
+}
+
+/* --- Crédits --- */
+#e-credits { background: rgb(12, 18, 28); }
+.credits { max-width: 640px; margin: 0; padding: 0; list-style: none; text-align: left; line-height: 1.5; }
+.credits li { margin-bottom: 14px; }
+.lien { background: none; padding: 4px 10px; font-size: 14px; font-weight: 500; text-decoration: underline; }
+#b-jouer:disabled { background: #5a6472; cursor: wait; }
+
+.circuits button:last-child:nth-child(odd) { grid-column: 1 / -1; justify-content: center; }
+
+/* --- Combat --- */
+#h-armes { position: fixed; left: 16px; bottom: 16px; display: grid; gap: 5px; padding: 10px 14px; background: rgba(16, 28, 44, .72); border-radius: 8px; font-size: 15px; pointer-events: none; font-variant-numeric: tabular-nums; }
+#h-armes div { display: flex; align-items: center; gap: 8px; }
+#h-armes b { margin-left: auto; padding-left: 14px; font-size: 18px; }
+#h-armes kbd { font: inherit; font-weight: 700; width: 22px; text-align: center; border-radius: 4px; background: rgba(255, 255, 255, .18); }
+#h-armes .vide { opacity: .4; }
+#h-armes .en-cours { color: #6cc8ff; }
+.mode-tactile #h-armes { display: none !important; }
+.armes-tactiles { display: none; }
+.mode-combat .armes-tactiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; position: absolute; left: 16px; bottom: 82px; }
+#tactile .armes-tactiles button { width: 76px; height: 44px; font-size: 13px; }
+body:not(.mode-combat) .aide-combat { display: none; }
+.double span:nth-of-type(2) { text-align: right; }
+.reglages { width: 372px; gap: 10px; }
+#e-menu { gap: 10px; }
+#e-menu h1 { font-size: clamp(30px, 5vw, 50px); }
+#e-menu .notes { gap: 6px 14px; }
+#e-menu .principal { padding: 11px 36px; }
+#annonce.petit { font-size: clamp(26px, 5.5vw, 56px); }
+
+/* --- Noms des joueurs --- */
+#e-noms { background: rgb(12, 18, 28); }
+#n-liste { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px 28px; width: min(660px, 88vw); text-align: left; }
+#n-liste label { display: flex; align-items: center; gap: 10px; }
+#n-liste i { width: 16px; height: 16px; border-radius: 50%; flex: none; border: 2px solid rgba(255, 255, 255, .5); }
+#n-liste span { width: 100px; flex: none; }
+#n-liste input { flex: 1; min-width: 0; font: inherit; font-weight: 700; color: #fff; background: rgba(255, 255, 255, .1); border: 2px solid rgba(255, 255, 255, .2); border-radius: 8px; padding: 9px 12px; user-select: text; -webkit-user-select: text; }
+#n-liste input:focus { outline: none; border-color: #ffc233; }
+.boutons { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin-top: 22px; }

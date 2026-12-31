@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr" translate="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="google" content="notranslate">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ny mpanao rallye</title>
+  <link rel="icon" href="icone.ico">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="jeu"></canvas>
+
+  <!-- Informations pendant la course -->
+  <div id="hud" hidden>
+    <canvas id="h-progres" width="640" height="36"></canvas>
+    <div class="bloc haut-gauche">
+      <div class="position"><span id="h-place">8</span><small id="h-total">/8</small></div>
+      <div>Tour <b id="h-tour">1/3</b></div>
+    </div>
+    <div class="bloc haut-droite">
+      <div class="temps" id="h-temps">0:00.00</div>
+      <div>Record <b id="h-record">-</b></div>
+    </div>
+    <div class="bloc bas-droite">
+      <div class="vitesse"><span id="h-vitesse">0</span> <small>km/h</small></div>
+      <div class="jauge"><i id="h-nitro"></i></div>
+      <small>Nitro</small>
+      <div class="jauge"><i id="h-etat"></i></div>
+      <small id="h-pv">État de la voiture</small>
+    </div>
+  </div>
+
+  <div id="h-armes" hidden>
+    <div><kbd>1</kbd> Tir <b id="a-balles">0</b></div>
+    <div><kbd>2</kbd> Missile <b id="a-missiles">0</b></div>
+    <div><kbd>3</kbd> Huile <b id="a-huile">0</b></div>
+    <div><kbd>4</kbd> Bouclier <b id="a-boucliers">0</b></div>
+  </div>
+  <div id="miroir" hidden></div>
+  <div id="h-police" hidden><b id="h-police-texte"></b><div class="jauge"><i id="h-prise"></i></div></div>
+  <div id="annonce" aria-live="polite"></div>
+
+  <!-- Boutons tactiles -->
+  <div id="tactile" hidden>
+    <div>
+      <button data-touche="gauche" aria-label="Gauche">◀</button>
+      <button data-touche="droite" aria-label="Droite">▶</button>
+    </div>
+    <div>
+      <div class="armes-tactiles">
+        <button data-touche="tir">Tir</button><button data-touche="missile">Missile</button>
+        <button data-touche="huile">Huile</button><button data-touche="bouclier">Bouclier</button>
+      </div>
+      <button data-touche="frein">Frein</button>
+      <button data-touche="nitro">Nitro</button>
+    </div>
+  </div>
+  <button id="b-pause" hidden aria-label="Pause">II</button>
+
+  <!-- Accueil -->
+  <section class="ecran" id="e-menu">
+    <h1>Ny mpanao rallye</h1>
+    <div class="accueil">
+      <div class="garage" role="group" aria-label="Choix de la voiture">
+        <div class="vitrine">
+          <button id="g-avant" aria-label="Voiture précédente">◀</button>
+          <canvas id="g-apercu" width="640" height="400"></canvas>
+          <button id="g-apres" aria-label="Voiture suivante">▶</button>
+        </div>
+        <div aria-live="polite">
+          <h2 id="g-nom"></h2>
+          <p id="g-texte"></p>
+        </div>
+        <div class="couleurs" id="g-couleurs"></div>
+        <button id="b-noms">Noms des joueurs</button>
+      </div>
+      <div class="reglages">
+        <div class="notes">
+          <span>Vitesse</span><div class="note" role="img"><i id="g-vitesse"></i></div>
+          <span>Accélération</span><div class="note" role="img"><i id="g-accel"></i></div>
+          <span>Tenue de route</span><div class="note" role="img"><i id="g-tenue"></i></div>
+          <span>Points de vie</span><div class="note" role="img"><i id="g-pv"></i></div>
+        </div>
+        <div class="circuits" id="c-circuits" role="group" aria-label="Circuit"></div>
+        <div class="ligne" role="group" aria-label="Difficulté"><span>Niveau</span>
+          <button data-niveau="facile">Facile</button><button data-niveau="normal">Normal</button><button data-niveau="difficile">Difficile</button>
+        </div>
+        <div class="ligne" role="group" aria-label="Nombre de tours" id="c-tours"><span>Tours</span></div>
+        <div class="ligne" role="group" aria-label="Météo"><span>Météo</span>
+          <button data-meteo="soleil">Soleil</button><button data-meteo="pluie">Pluie</button><button data-meteo="orage">Orage</button>
+        </div>
+        <div class="ligne double">
+          <span>Police</span><button data-police="1" aria-label="Avec police">Avec</button><button data-police="0" aria-label="Sans police">Sans</button>
+          <span>Combat</span><button data-combat="1" aria-label="Avec combat">Avec</button><button data-combat="0" aria-label="Sans combat">Sans</button>
+        </div>
+        <div class="ligne" role="group" aria-label="Graphismes"><span>Image</span>
+          <button data-qualite="0">Rapide</button><button data-qualite="1">Élevée</button><button data-qualite="2">Ultra</button>
+        </div>
+        <div id="m-record"></div>
+        <button class="principal" id="b-jouer">Démarrer</button>
+      </div>
+    </div>
+    <p class="aide"><b>Flèches</b> ou <b>ZQSD</b> : conduire &nbsp; <b>Espace</b> : nitro &nbsp; <b>P</b> : pause &nbsp; <b>F</b> : plein écran &nbsp; <b>M</b> : son</p>
+    <p class="aide aide-combat"><b>1</b> ou <b>J</b> : tir &nbsp; <b>2</b> ou <b>K</b> : missile &nbsp; <b>3</b> ou <b>L</b> : huile &nbsp; <b>4</b> ou <b>I</b> : bouclier</p>
+    <button class="lien" id="b-credits">Crédits</button>
+  </section>
+
+  <section class="ecran" id="e-erreur" hidden>
+    <h1>La 3D n'a pas pu démarrer</h1>
+    <p>Ta carte graphique ou ton navigateur ne la prend pas en charge.</p>
+    <p><a href="version-2d/index.html">Jouer à la version 2D</a></p>
+  </section>
+
+  <!-- Noms des joueurs -->
+  <section class="ecran" id="e-noms" hidden>
+    <h1>Noms des joueurs</h1>
+    <form id="f-noms" autocomplete="off">
+      <div id="n-liste"></div>
+      <div class="boutons">
+        <button type="submit" class="principal">Enregistrer</button>
+        <button type="button" id="b-noms-origine">Noms d'origine</button>
+        <button type="button" id="b-noms-annuler">Annuler</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="ecran" id="e-credits" hidden>
+    <h1>Crédits</h1>
+    <ul class="credits">
+      <li><b>Voiture « Flèche »</b> : <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" target="_blank" rel="noopener">Car Concept</a>, Khronos Group, d'après un modèle de Unity Fan. Licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>. Modifiée : pièces simplifiées, couleurs changées, logos retirés.</li>
+      <li><b>Voiture « Comète »</b> : <a href="https://sketchfab.com/3d-models/generic-sport-coupe-car-820a13c4831c41959ce75e6c2014e882" target="_blank" rel="noopener">Generic Sport Coupé Car</a>, MMC Works. Licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>. Modifiée : format converti, pièces regroupées, couleurs et textures adaptées.</li>
+      <li><b>Voiture « Titan »</b> : <a href="https://sketchfab.com/3d-models/mmc-generic-small-suv-car-5db696c6ed5d4bdc87905c1040fa072a" target="_blank" rel="noopener">MMC Generic Small SUV Car</a>, MMC Works. Licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>. Modifiée : format converti, pièces regroupées, couleurs et textures adaptées.</li>
+      <li><b>Voiture « Puma » et berline</b> : <a href="https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5" target="_blank" rel="noopener">Generic passenger car pack</a>, Comrade1280. Licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>. Modifiée : format converti, pièces regroupées, couleurs et textures adaptées.</li>
+      <li><b>Voiture de police</b> : <a href="https://sketchfab.com/3d-models/lowpoly-generic-suv-police-259fc16c23d548ba8d5802c563d8ebdc" target="_blank" rel="noopener">Lowpoly Generic SUV Police</a>, mk2design. Licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>. Modifiée : format converti, pièces regroupées, couleurs et textures adaptées.</li>
+      <li><b>Quartier de Miami et ville</b> : immeubles et palmiers de <a href="https://sketchfab.com/3d-models/miami-city-scene-gameready-94b0a1b2b1484c7da3434a36060ee9d9" target="_blank" rel="noopener">Miami City Scene</a>, abhayexe. Licence Sketchfab Free Standard.</li>
+      <li><b>Ciels et textures photo</b> : <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a>, licence CC0.</li>
+      <li><b>Son du moteur</b> : <a href="https://opengameart.org/content/generic-v8-engine-sound" target="_blank" rel="noopener">Generic V8 Engine Sound</a>, DerMeehdrescher. Licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Modifié : volume ajusté, passé en mono.</li>
+      <li><b>Pneus</b> : <a href="https://opengameart.org/content/car-tire-squeal-skid-loop" target="_blank" rel="noopener">Car tire squeal skid loop</a>, audible-edge (Tom Haigh). Licence <a href="https://creativecommons.org/licenses/by/3.0/deed.fr" target="_blank" rel="noopener">CC BY 3.0</a>. Modifié : boucle raccourcie.</li>
+      <li><b>Autres sons</b> (licence CC0) : domasx2, qubodup, rubberduck, Ylmir et aquinn, sur <a href="https://opengameart.org" target="_blank" rel="noopener">OpenGameArt</a>.</li>
+      <li><b>Moteur 3D</b> : <a href="https://threejs.org" target="_blank" rel="noopener">Three.js</a>, licence MIT.</li>
+    </ul>
+    <button class="principal" id="b-credits-fin">Retour</button>
+  </section>
+
+  <section class="ecran" id="e-pause" hidden>
+    <h1>Pause</h1>
+    <button class="principal" id="b-reprendre">Reprendre</button>
+    <button id="b-quitter">Quitter la course</button>
+  </section>
+
+  <section class="ecran" id="e-fin" hidden>
+    <h1 id="f-titre"></h1>
+    <p id="f-texte"></p>
+    <table><tbody id="f-table"></tbody></table>
+    <button class="principal" id="b-rejouer">Rejouer</button>
+    <button id="b-menu">Retour au menu</button>
+  </section>
+
+  <script src="three.min.js"></script>
+  <script src="chargeurs.js"></script>
+  <script src="rendu3d.js"></script>
+  <script src="son.js"></script>
+  <script src="combat.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
